@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dos Contratos — Mapas Mentais</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f0e0c;
+    --bg-raised:#17150f;
+    --panel:#1b1812;
+    --gold:#d4a843;
+    --gold-dim:#8a7238;
+    --text:#ece6d8;
+    --text-dim:#a89c82;
+    --line:#2c2820;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at 15% -10%, #201c14 0%, transparent 55%),
+      radial-gradient(ellipse at 100% 110%, #1a1710 0%, transparent 50%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    padding:28px 18px 50px;
+  }
+  .wrap{max-width:1180px;margin:0 auto;}
+
+  header{
+    text-align:center;
+    margin-bottom:26px;
+    padding-bottom:22px;
+    border-bottom:1px solid var(--line);
+  }
+  .eyebrow{
+    font-size:11px;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--gold-dim);
+    margin-bottom:10px;
+  }
+  h1{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:600;
+    font-size:40px;
+    margin:0 0 8px;
+    letter-spacing:.01em;
+  }
+  h1 em{color:var(--gold);font-style:italic;}
+  .subtitle{
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    font-size:16px;
+    color:var(--text-dim);
+  }
+
+  .tabs{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    margin-bottom:16px;
+  }
+  .tab{
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    letter-spacing:.03em;
+    padding:9px 20px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:var(--bg-raised);
+    color:var(--text-dim);
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .tab:hover{border-color:var(--gold-dim);color:var(--text);}
+  .tab.active{
+    background:var(--gold);
+    color:#171308;
+    border-color:var(--gold);
+    font-weight:600;
+  }
+
+  .toolbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:10px;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .hint-text{
+    font-size:12px;
+    color:var(--text-dim);
+    letter-spacing:.02em;
+  }
+  .btn-group{display:flex;gap:6px;}
+  .icon-btn{
+    width:34px;height:34px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:var(--bg-raised);
+    color:var(--text);
+    font-size:15px;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:all .15s ease;
+  }
+  .icon-btn:hover{border-color:var(--gold);color:var(--gold);}
+  .text-btn{
+    font-size:12px;
+    padding:8px 14px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:var(--bg-raised);
+    color:var(--text-dim);
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .text-btn:hover{border-color:var(--gold);color:var(--gold);}
+
+  .stage{
+    position:relative;
+    width:100%;
+    height:600px;
+    overflow:hidden;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:
+      radial-gradient(circle at 50% 50%, #191510 0%, #100e0a 75%);
+    cursor:grab;
+  }
+  .stage.grabbing{cursor:grabbing;}
+  .canvas{
+    position:absolute;
+    top:0;left:0;
+    width:2000px;
+    height:1500px;
+    transform-origin:0 0;
+    will-change:transform;
+  }
+  svg.lines{
+    position:absolute;
+    top:0;left:0;
+    width:2000px;
+    height:1500px;
+    pointer-events:none;
+  }
+  .mm-node{
+    position:absolute;
+    transform:translate(-50%,-50%);
+    font-family:'Inter',sans-serif;
+    user-select:none;
+    text-align:left;
+    line-height:1.3;
+  }
+  .mm-root{
+    padding:16px 26px;
+    border-radius:10px;
+    background:linear-gradient(160deg,#241f14,#171309);
+    border:1px solid var(--gold-dim);
+    box-shadow:0 12px 30px -10px rgba(0,0,0,.6);
+    text-align:center;
+    max-width:220px;
+  }
+  .mm-root .t{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:700;
+    font-size:21px;
+    color:var(--gold);
+    letter-spacing:.01em;
+  }
+  .mm-branch{
+    padding:10px 16px;
+    border-radius:8px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    cursor:pointer;
+    max-width:190px;
+    box-shadow:0 8px 20px -12px rgba(0,0,0,.7);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .mm-branch:hover{transform:translate(-50%,-50%) scale(1.035);}
+  .mm-branch .t{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:600;
+    font-size:16.5px;
+    color:var(--text);
+  }
+  .mm-branch .d{
+    font-size:10.5px;
+    color:var(--text-dim);
+    margin-top:3px;
+    line-height:1.35;
+  }
+  .mm-branch .caret{
+    float:right;
+    font-size:10px;
+    color:var(--text-dim);
+    margin-left:6px;
+  }
+  .mm-leaf{
+    padding:8px 12px;
+    border-radius:6px;
+    background:#141210;
+    border:1px solid var(--line);
+    max-width:175px;
+    box-shadow:0 6px 16px -10px rgba(0,0,0,.6);
+  }
+  .mm-leaf .t{
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--text);
+  }
+  .mm-leaf .d{
+    font-size:10.5px;
+    color:var(--text-dim);
+    margin-top:2px;
+    line-height:1.35;
+  }
+  .mm-leaf.hidden, .edge.hidden{display:none;}
+
+  .legend{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px 18px;
+    justify-content:center;
+    margin-top:16px;
+    padding-top:16px;
+    border-top:1px solid var(--line);
+  }
+  .legend-item{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-size:12px;
+    color:var(--text-dim);
+  }
+  .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+
+  footer{
+    text-align:center;
+    margin-top:22px;
+    font-size:11px;
+    color:var(--text-dim);
+    letter-spacing:.05em;
+  }
+
+  @media (max-width:560px){
+    h1{font-size:30px;}
+    .stage{height:480px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">UniEvangélica · Direito Civil · Profª Larissa</div>
+    <h1>Dos <em>Contratos</em> — Mapas Mentais</h1>
+    <div class="subtitle">Teoria Geral dos Contratos: princípios e classificação, em estrutura radial</div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-map="principios">Princípios Contratuais</button>
+    <button class="tab" data-map="classificacao">Classificação dos Contratos</button>
+  </div>
+
+  <div class="toolbar">
+    <div class="hint-text">arraste para mover · role para aproximar · clique num ramo para recolher/expandir</div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <button class="text-btn" id="expandAllBtn">expandir tudo</button>
+      <button class="text-btn" id="collapseAllBtn">recolher tudo</button>
+      <div class="btn-group">
+        <button class="icon-btn" id="zoomOutBtn">−</button>
+        <button class="icon-btn" id="zoomInBtn">+</button>
+        <button class="icon-btn" id="resetBtn">⟳</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <svg class="lines" id="lines"></svg>
+    <div class="canvas" id="canvas"></div>
+  </div>
+
+  <div class="legend" id="legend"></div>
+
+  <footer>toque em um ramo (nível 1) para recolher ou expandir seus detalhes</footer>
+</div>
+
+<script>
+/* ---------- DADOS ---------- */
+
+const PRINCIPIOS = {
+  name:"Princípios\nContratuais",
+  children:[
+    {name:"Autonomia Privada", detail:"Antiga \"autonomia da vontade\"", children:[
+      {name:"Liberdade de Contratar", detail:"Com quem contratar"},
+      {name:"Liberdade Contratual", detail:"O que contratar"},
+      {name:"Contratos de Adesão", detail:"Só liberdade de contratar — Art. 423, CC"},
+      {name:"Art. 425, CC", detail:"Lícito estipular contratos atípicos"},
+      {name:"Dirigismo Contratual", detail:"Estado pode anular cláusulas ilícitas"}
+    ]},
+    {name:"Força Obrigatória", detail:"Art. 427, CC — contrato é lei entre as partes", children:[
+      {name:"Mitigação", detail:"Temperada por função social e boa-fé"},
+      {name:"Revisão / Extinção", detail:"Bom senso, equilíbrio e razoabilidade"},
+      {name:"Casos COVID", detail:"Exemplo de revisão por fato superveniente"}
+    ]},
+    {name:"Função Social", detail:"Art. 421 e Art. 2.035, § único, CC", children:[
+      {name:"Eficácia Interna", detail:"Equilíbrio entre as partes"},
+      {name:"Eficácia Externa", detail:"Direitos difusos/coletivos e tutela do crédito"},
+      {name:"Relativização", detail:"Do pacta sunt servanda"}
+    ]},
+    {name:"Boa-fé Objetiva", detail:"Art. 422, CC — conduta leal em todas as fases", children:[
+      {name:"Dever de Informar", detail:"Dever anexo implícito"},
+      {name:"Dever de Cuidado", detail:"Dever anexo implícito"},
+      {name:"Dever de Transparência", detail:"Dever anexo implícito"},
+      {name:"Função Interpretação", detail:"Art. 113, CC"},
+      {name:"Função Controle", detail:"Art. 187, CC"},
+      {name:"Função Integração", detail:"Art. 422, CC"}
+    ]},
+    {name:"Relatividade dos Efeitos", detail:"Efeitos atingem, em regra, só as partes", children:[
+      {name:"Regra Geral", detail:"Só atinge as partes envolvidas"},
+      {name:"Evolução", detail:"Relação jurídica ampla, reflexos a terceiros"},
+      {name:"Mitigação", detail:"Função social + eficácia externa do crédito"}
+    ]}
+  ]
+};
+
+const CLASSIFICACAO = {
+  name:"Classificação\ndos Contratos",
+  children:[
+    {name:"A) Quanto aos Efeitos", children:[
+      {name:"Unilaterais", detail:"Ex.: doação — só o donatário"},
+      {name:"Bilaterais", detail:"Ex.: compra e venda"},
+      {name:"Plurilaterais", detail:"Ex.: consórcio"},
+      {name:"Gratuitos/Benéficos", detail:"Sem contraprestação"},
+      {name:"Onerosos", detail:"Com contraprestação — ex.: locação"},
+      {name:"Comutativos", detail:"Benefícios já conhecidos"},
+      {name:"Aleatórios", detail:"Benefícios incertos — ex.: seguro"},
+      {name:"Acid. Aleatórios", detail:"Ex.: safra de café do ano seguinte"}
+    ]},
+    {name:"B) Quanto à Formação", children:[
+      {name:"Paritários", detail:"Discussão igualitária das cláusulas"},
+      {name:"Contrato Tipo", detail:"Discussão parcial de cláusulas"},
+      {name:"De Adesão", detail:"Só cabe aceitar"}
+    ]},
+    {name:"C) Tempo de Execução", children:[
+      {name:"Instantânea", detail:"Extingue-se ao formar-se"},
+      {name:"Diferida", detail:"Pagamento único retardado"},
+      {name:"Continuada", detail:"Trato sucessivo — várias parcelas"}
+    ]},
+    {name:"D) Quanto ao Agente", children:[
+      {name:"Intuitu Personae", detail:"A pessoa importa — morte extingue"},
+      {name:"Impessoais", detail:"Pessoa não importa — herdeiros continuam"}
+    ]},
+    {name:"E) Quanto ao Modo", children:[
+      {name:"Principais", detail:"Existem por si só"},
+      {name:"Acessórios", detail:"Ex.: cláusula penal, fiança"}
+    ]},
+    {name:"F) Quanto à Forma", children:[
+      {name:"Solenes/Formais", detail:"Ex.: escritura pública"},
+      {name:"Não Solenes", detail:"Regra geral"},
+      {name:"Consensuais", detail:"Proposta + Aceitação"},
+      {name:"Reais", detail:"+ Entrega — ex.: comodato"}
+    ]},
+    {name:"G) Quanto ao Objeto", children:[
+      {name:"Preliminar", detail:"Reserva possibilidade futura"},
+      {name:"Definitivo", detail:"Já realiza os efeitos"}
+    ]},
+    {name:"H) Quanto à Designação", children:[
+      {name:"Nominados", detail:"Têm nome — ex.: locação"},
+      {name:"Inominados", detail:"Sem nome específico"},
+      {name:"Típicos", detail:"Previstos no CC"},
+      {name:"Atípicos", detail:"Não previstos — regras gerais"}
+    ]}
+  ]
+};
+
+const PALETTE = ["#d4a843","#8fa8c9","#c98f9c","#8fc9a8","#c9a88f","#a88fc9","#c9c48f","#8fc0c9"];
+
+/* ---------- LAYOUT ---------- */
+
+function layoutMap(data, cx, cy, r1, r2){
+  const nodes = [];
+  const edges = [];
+  let idc = 0;
+  const rootId = 'n'+(idc++);
+  nodes.push({id:rootId, x:cx, y:cy, level:0, name:data.name});
+
+  const n1 = data.children.length;
+  const slot = (2*Math.PI)/n1;
+
+  data.children.forEach((branch, i)=>{
+    const angle = slot*i - Math.PI/2;
+    const x1 = cx + r1*Math.cos(angle);
+    const y1 = cy + r1*Math.sin(angle);
+    const color = PALETTE[i % PALETTE.length];
+    const id1 = 'n'+(idc++);
+    nodes.push({id:id1, x:x1, y:y1, level:1, name:branch.name, detail:branch.detail, color, angle});
+    edges.push({from:rootId, to:id1, color, fromR:0, toAngle:angle, cx, cy});
+
+    const kids = branch.children||[];
+    const m = kids.length;
+    if(m>0){
+      const spreadHalf = Math.min(slot*0.42, 0.5);
+      kids.forEach((leaf,j)=>{
+        const a2 = m>1 ? (angle - spreadHalf + (2*spreadHalf)*(j/(m-1))) : angle;
+        const x2 = cx + r2*Math.cos(a2);
+        const y2 = cy + r2*Math.sin(a2);
+        const id2 = 'n'+(idc++);
+        nodes.push({id:id2, x:x2, y:y2, level:2, name:leaf.name, detail:leaf.detail, color, parentId:id1});
+        edges.push({from:id1, to:id2, color, fromR:r1, toAngle:a2, cx, cy});
+      });
+    }
+  });
+  return {nodes, edges};
+}
+
+/* ---------- RENDER ---------- */
+
+const stage = document.getElementById('stage');
+const canvas = document.getElementById('canvas');
+const svg = document.getElementById('lines');
+const legend = document.getElementById('legend');
+
+const CANVAS_W = 2000, CANVAS_H = 1500;
+const CX = CANVAS_W/2, CY = CANVAS_H/2;
+
+let currentKey = 'principios';
+let collapsed = new Set();
+let scale = 0.6, panX = 0, panY = 0;
+
+const MAPS = {
+  principios: layoutMap(PRINCIPIOS, CX, CY, 260, 470),
+  classificacao: layoutMap(CLASSIFICACAO, CX, CY, 250, 500)
+};
+
+function edgePath(e, childX, childY){
+  const ctrlX = e.cx + e.fromR*Math.cos(e.toAngle);
+  const ctrlY = e.cy + e.fromR*Math.sin(e.toAngle);
+  const startNode = MAPS[currentKey].nodes.find(n=>n.id===e.from);
+  return `M ${startNode.x} ${startNode.y} Q ${ctrlX} ${ctrlY} ${childX} ${childY}`;
+}
+
+function render(key){
+  currentKey = key;
+  collapsed = new Set();
+  const {nodes, edges} = MAPS[key];
+
+  canvas.innerHTML = '';
+  svg.innerHTML = '';
+  svg.setAttribute('viewBox', `0 0 ${CANVAS_W} ${CANVAS_H}`);
+  svg.setAttribute('width', CANVAS_W);
+  svg.setAttribute('height', CANVAS_H);
+
+  const byId = {};
+  nodes.forEach(n=>byId[n.id]=n);
+
+  // edges
+  edges.forEach(e=>{
+    const child = byId[e.to];
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d', edgePath(e, child.x, child.y));
+    path.setAttribute('fill','none');
+    path.setAttribute('stroke', e.color);
+    path.setAttribute('stroke-opacity', child.level===1 ? '0.55':'0.32');
+    path.setAttribute('stroke-width', child.level===1 ? '2':'1.4');
+    path.dataset.edgeFrom = e.from;
+    path.classList.add('edge');
+    svg.appendChild(path);
+  });
+
+  // nodes
+  nodes.forEach(n=>{
+    const div = document.createElement('div');
+    div.style.left = n.x+'px';
+    div.style.top = n.y+'px';
+    div.dataset.id = n.id;
+    if(n.parentId) div.dataset.parent = n.parentId;
+
+    if(n.level===0){
+      div.className='mm-node mm-root';
+      div.innerHTML = `<div class="t">${n.name.replace('\n','<br>')}</div>`;
+    } else if(n.level===1){
+      div.className='mm-node mm-branch';
+      div.style.borderColor = n.color+'55';
+      div.innerHTML = `<div class="t"><span class="caret">▾</span>${n.name}</div>${n.detail?`<div class="d">${n.detail}</div>`:''}`;
+      div.addEventListener('click', ()=>toggleBranch(n.id));
+    } else {
+      div.className='mm-node mm-leaf';
+      div.style.borderLeft = `2px solid ${n.color}`;
+      div.innerHTML = `<div class="t">${n.name}</div>${n.detail?`<div class="d">${n.detail}</div>`:''}`;
+    }
+    canvas.appendChild(div);
+  });
+
+  renderLegend(key);
+  fitToStage();
+}
+
+function toggleBranch(branchId){
+  if(collapsed.has(branchId)) collapsed.delete(branchId);
+  else collapsed.add(branchId);
+  applyCollapse();
+}
+
+function applyCollapse(){
+  canvas.querySelectorAll('.mm-leaf').forEach(el=>{
+    const hide = collapsed.has(el.dataset.parent);
+    el.classList.toggle('hidden', hide);
+  });
+  svg.querySelectorAll('.edge').forEach(el=>{
+    const hide = collapsed.has(el.dataset.edgeFrom);
+    el.classList.toggle('hidden', hide);
+  });
+  canvas.querySelectorAll('.mm-branch').forEach(el=>{
+    const caret = el.querySelector('.caret');
+    if(caret) caret.textContent = collapsed.has(el.dataset.id) ? '▸' : '▾';
+  });
+}
+
+function renderLegend(key){
+  const data = key==='principios' ? PRINCIPIOS : CLASSIFICACAO;
+  legend.innerHTML = '';
+  data.children.forEach((b,i)=>{
+    const item = document.createElement('div');
+    item.className = 'legend-item';
+    item.innerHTML = `<span class="dot" style="background:${PALETTE[i%PALETTE.length]}"></span>${b.name.replace(/\)/,') ')}`;
+    legend.appendChild(item);
+  });
+}
+
+/* ---------- PAN / ZOOM ---------- */
+
+function applyTransform(){
+  canvas.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+  svg.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+}
+
+function fitToStage(){
+  const rect = stage.getBoundingClientRect();
+  scale = 0.5;
+  panX = rect.width/2 - CX*scale;
+  panY = rect.height/2 - CY*scale;
+  applyTransform();
+}
+
+let dragging=false, lastX=0, lastY=0;
+stage.addEventListener('mousedown',(e)=>{
+  dragging=true; lastX=e.clientX; lastY=e.clientY; stage.classList.add('grabbing');
+});
+window.addEventListener('mouseup',()=>{dragging=false; stage.classList.remove('grabbing');});
+window.addEventListener('mousemove',(e)=>{
+  if(!dragging) return;
+  panX += (e.clientX-lastX);
+  panY += (e.clientY-lastY);
+  lastX=e.clientX; lastY=e.clientY;
+  applyTransform();
+});
+stage.addEventListener('touchstart',(e)=>{
+  const t=e.touches[0]; dragging=true; lastX=t.clientX; lastY=t.clientY;
+},{passive:true});
+stage.addEventListener('touchmove',(e)=>{
+  if(!dragging) return;
+  const t=e.touches[0];
+  panX += (t.clientX-lastX);
+  panY += (t.clientY-lastY);
+  lastX=t.clientX; lastY=t.clientY;
+  applyTransform();
+},{passive:true});
+stage.addEventListener('touchend',()=>{dragging=false;});
+
+stage.addEventListener('wheel',(e)=>{
+  e.preventDefault();
+  const rect = stage.getBoundingClientRect();
+  const mx = e.clientX-rect.left, my = e.clientY-rect.top;
+  const worldX = (mx-panX)/scale, worldY = (my-panY)/scale;
+  const delta = e.deltaY<0 ? 1.1 : 0.9;
+  scale = Math.min(2.2, Math.max(0.2, scale*delta));
+  panX = mx - worldX*scale;
+  panY = my - worldY*scale;
+  applyTransform();
+},{passive:false});
+
+document.getElementById('zoomInBtn').addEventListener('click',()=>{
+  scale = Math.min(2.2, scale*1.2); applyTransform();
+});
+document.getElementById('zoomOutBtn').addEventListener('click',()=>{
+  scale = Math.max(0.2, scale*0.83); applyTransform();
+});
+document.getElementById('resetBtn').addEventListener('click', fitToStage);
+document.getElementById('expandAllBtn').addEventListener('click', ()=>{
+  collapsed.clear(); applyCollapse();
+});
+document.getElementById('collapseAllBtn').addEventListener('click', ()=>{
+  MAPS[currentKey].nodes.filter(n=>n.level===1).forEach(n=>collapsed.add(n.id));
+  applyCollapse();
+});
+
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    render(tab.dataset.map);
+  });
+});
+
+window.addEventListener('resize', fitToStage);
+
+render('principios');
+</script>
+</body>
+</html>
